@@ -1,105 +1,217 @@
-import React, { useState } from "react";
+import { useEffect, useState } from "react";
+import { FaEye, FaEyeSlash } from "react-icons/fa";
+import { categoryImages } from "../CategoryImages";
 import "./SignUp.css";
 
-const SignUp: React.FC = () => {
+const SignUp = () => {
+  const [username, setUsername] = useState("");
   const [email, setEmail] = useState("");
-  const [emailError, setEmailError] = useState("");
-
+  const [phone, setPhone] = useState("");
   const [password, setPassword] = useState("");
-  const [confirmPassword, setConfirmPassword] = useState("");
+  const [repeatPassword, setRepeatPassword] = useState("");
 
+  const [usernameError, setUsernameError] = useState("");
+  const [emailError, setEmailError] = useState("");
+  const [phoneError, setPhoneError] = useState("");
   const [passwordError, setPasswordError] = useState("");
-  const [confirmPasswordError, setConfirmPasswordError] = useState("");
+  const [repeatPasswordError, setRepeatPasswordError] = useState("");
 
-  const validateEmail = (email: string) => {
-    const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
-    return emailRegex.test(email);
-  };
+  const [showPassword, setShowPassword] = useState(false);
+  const [showRepeatPassword, setShowRepeatPassword] = useState(false);
 
-  const handleSubmit = (e: React.FormEvent) => {
+  const categoriesArray = Object.entries(categoryImages);
+  const [carouselIndex, setCarouselIndex] = useState(0);
+
+  useEffect(() => {
+    const interval = setInterval(() => {
+      setCarouselIndex((prev) => (prev + 1) % categoriesArray.length);
+    }, 3000);
+    return () => clearInterval(interval);
+  }, [categoriesArray.length]);
+
+  const validateEmail = (value: string) =>
+    /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(value);
+
+  const validatePhone = (value: string) =>
+    /^[0-9]{9,}$/.test(value);
+
+  const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    let valid = true;
 
-    // Email validation
-    if (!email.trim()) {
-      setEmailError("Email ცარიელია!");
-      valid = false;
+    setUsernameError("");
+    setEmailError("");
+    setPhoneError("");
+    setPasswordError("");
+    setRepeatPasswordError("");
+
+    let hasError = false;
+
+    if (!username) {
+      setUsernameError("❗მომხმარებლის სახელი ცარიელია");
+      hasError = true;
+    }
+
+    if (!email) {
+      setEmailError("❗ელფოსტა სავალდებულოა");
+      hasError = true;
     } else if (!validateEmail(email)) {
-      setEmailError("არასწორი Email");
-      valid = false;
-    } else {
-      setEmailError(""); // Clear error if valid
+      setEmailError("❗არასწორი ელფოსტა");
+      hasError = true;
     }
 
-    // Password validation
-    if (!password.trim()) {
-      setPasswordError("შეიყვანეთ პაროლი");
-      valid = false;
-    } else {
-      setPasswordError(""); // Clear error if valid
+    if (!phone) {
+      setPhoneError("❗ტელეფონის ნომერი სავალდებულოა");
+      hasError = true;
+    } else if (!validatePhone(phone)) {
+      setPhoneError("❗არასწორი ტელეფონის ნომერი");
+      hasError = true;
     }
 
-    // Confirm password validation
-    if (!confirmPassword.trim()) {
-      setConfirmPasswordError("შეიყვანეთ განმეორებითი პაროლი");
-      valid = false;
-    } else if (confirmPassword !== password) {
-      setConfirmPasswordError("პაროლები არ ემთხვევა");
-      valid = false;
-    } else {
-      setConfirmPasswordError(""); // Clear error if valid
+    if (!password) {
+      setPasswordError("❗პაროლი ცარიელია");
+      hasError = true;
     }
 
-    if (valid) {
-      console.log("Sign Up Successful", { email, password });
+    if (!repeatPassword) {
+      setRepeatPasswordError("❗გაიმეორეთ პაროლი");
+      hasError = true;
+    } else if (repeatPassword !== password) {
+      setRepeatPasswordError("❗პაროლები არ ემთხვევა");
+      hasError = true;
+    }
+
+    if (hasError) return;
+
+    try {
+      const response = await fetch("https://your-backend.com/api/signup", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ username, email, phone, password }),
+      });
+
+      const data = await response.json();
+
+      if (data.error === "Email exists") {
+        setEmailError("Email უკვე არსებობს");
+      } else {
+        console.log("Registration successful!");
+      }
+    } catch (error) {
+      console.error("Error signing up:", error);
     }
   };
 
   return (
-    <div className="signup-container">
-    <form onSubmit={handleSubmit} className="signup-form">
-      <div className="signup-input-group">
-        <input
-          type="text" // Changed from "email" to "text" to avoid default browser validation
-          placeholder="Email"
-          value={email}
-          onChange={(e) => setEmail(e.target.value)}
-          onFocus={() => setEmailError("")} // Remove error when focusing
-        />
-        <div className="errordiv-signup">
-            {emailError && <p className="error">{emailError}</p>}
+    <div className="signin-carousel-container">
+      <div className="signin-container">
+        <form onSubmit={handleSubmit} className="signin-form">
+          {/* Username */}
+          <div className="signin-input-group">
+            <input
+              type="text"
+              placeholder="მომხმარებლის სახელი*"
+              value={username}
+              onChange={(e) => setUsername(e.target.value)}
+              onFocus={() => setUsernameError("")}
+              className={usernameError ? "input-error" : ""}
+            />
+            <div className="errordiv-signin">
+              {usernameError && <p className="error-message">{usernameError}</p>}
+            </div>
+          </div>
+
+          {/* Phone */}
+          <div className="signin-input-group">
+            <input
+              type="text"
+              placeholder="ტელეფონის ნომერი*"
+              value={phone}
+              onChange={(e) => setPhone(e.target.value)}
+              onFocus={() => setPhoneError("")}
+              className={phoneError ? "input-error" : ""}
+            />
+            <div className="errordiv-signin">
+              {phoneError && <p className="error-message">{phoneError}</p>}
+            </div>
+          </div>
+
+          {/* Email */}
+          <div className="signin-input-group">
+            <input
+              type="text"
+              placeholder="ელფოსტა*"
+              value={email}
+              onChange={(e) => setEmail(e.target.value)}
+              onFocus={() => setEmailError("")}
+              className={emailError ? "input-error" : ""}
+            />
+            <div className="errordiv-signin">
+              {emailError && <p className="error-message">{emailError}</p>}
+            </div>
+          </div>
+
+          {/* Password */}
+          <div className="signin-input-group password-group">
+            <input
+              type={showPassword ? "text" : "password"}
+              placeholder="პაროლი*"
+              value={password}
+              onChange={(e) => setPassword(e.target.value)}
+              onFocus={() => setPasswordError("")}
+              className={passwordError ? "input-error" : ""}
+            />
+            <span
+              className="toggle-password"
+              onClick={() => setShowPassword((prev) => !prev)}
+            >
+              {showPassword ? <FaEyeSlash /> : <FaEye />}
+            </span>
+            <div className="errordiv-signin">
+              {passwordError && <p className="error-message">{passwordError}</p>}
+            </div>
+          </div>
+
+          {/* Repeat Password */}
+          <div className="signin-input-group password-group">
+            <input
+              type={showRepeatPassword ? "text" : "password"}
+              placeholder="გაიმეორეთ პაროლი*"
+              value={repeatPassword}
+              onChange={(e) => setRepeatPassword(e.target.value)}
+              onFocus={() => setRepeatPasswordError("")}
+              className={repeatPasswordError ? "input-error" : ""}
+            />
+            <span
+              className="toggle-password"
+              onClick={() => setShowRepeatPassword((prev) => !prev)}
+            >
+              {showRepeatPassword ? <FaEyeSlash /> : <FaEye />}
+            </span>
+            <div className="errordiv-signin">
+              {repeatPasswordError && (
+                <p className="error-message">{repeatPasswordError}</p>
+              )}
+            </div>
+          </div>
+
+          <button type="submit" className="signin-button">რეგისტრაცია</button>
+        </form>
+      </div>
+
+      <div className="signinsignup-carousel">
+        <div
+          className="carousel-background"
+          style={{
+            backgroundImage: `url(${categoriesArray[carouselIndex][1]})`,
+          }}
+        >
+          <div className="carousel-overlay">
+            <p className="carousel-title-centered">
+              {categoriesArray[carouselIndex][0]}
+            </p>
+          </div>
         </div>
-
       </div>
-
-      <div className="signup-input-group">
-        <input
-          type="password"
-          placeholder="Password"
-          value={password}
-          onChange={(e) => setPassword(e.target.value)}
-          onFocus={() => setPasswordError("")}
-        />
-            <div className="errordiv-signup">
-                {passwordError && <p className="error">{passwordError}</p>}
-            </div>
-      </div>
-
-      <div className="signup-input-group">
-        <input
-          type="password"
-          placeholder="Confirm Password"
-          value={confirmPassword}
-          onChange={(e) => setConfirmPassword(e.target.value)}
-          onFocus={() => setConfirmPasswordError("")}
-        />
-            <div className="errordiv-signup">
-                {confirmPasswordError && <p className="error">{confirmPasswordError}</p>}
-            </div>
-      </div>
-
-      <button type="submit" className="signup-button">Sign Up</button>
-    </form>
     </div>
   );
 };

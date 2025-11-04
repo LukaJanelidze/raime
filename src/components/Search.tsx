@@ -1,4 +1,5 @@
 import React, { useState, useEffect } from 'react';
+import ReactDOM from 'react-dom';
 import { FiArrowLeft, FiClock, FiSearch, FiX, FiFilter } from 'react-icons/fi';
 import { useNavigate } from 'react-router-dom';
 import './Search.css';
@@ -28,19 +29,17 @@ const Search: React.FC<SearchProps> = ({ isActive, setIsActive, inputRef }) => {
   const navigate = useNavigate();
 
   useEffect(() => {
-  const isMobile = /Mobi|Android|iPhone|iPad/i.test(navigator.userAgent);
-  if (isActive && inputRef.current && isMobile) {
-    inputRef.current.focus();
-  }
-}, [isActive, inputRef]);
+    const isMobile = /Mobi|Android|iPhone|iPad/i.test(navigator.userAgent);
+    if (isActive && inputRef.current && isMobile) {
+      inputRef.current.focus();
+    }
+  }, [isActive, inputRef]);
 
-  // Load search history from localStorage on mount
   useEffect(() => {
     const stored = localStorage.getItem('searchHistory');
     if (stored) setHistory(JSON.parse(stored));
   }, []);
 
-  // Save history to localStorage when it changes
   useEffect(() => {
     localStorage.setItem('searchHistory', JSON.stringify(history));
   }, [history]);
@@ -48,43 +47,41 @@ const Search: React.FC<SearchProps> = ({ isActive, setIsActive, inputRef }) => {
   const handleClose = () => {
     setIsActive(false);
     setSearchQuery('');
+    setIsFilterVisible(false);
   };
 
   const handleClearQuery = () => setSearchQuery('');
 
   const handleSearch = () => {
-  const params = new URLSearchParams();
+    const params = new URLSearchParams();
+    const isAdvancedSearch = isFilterVisible;
 
-  const isAdvancedSearch = isFilterVisible;
-
-  if (isAdvancedSearch) {
-    if (selectedCity) params.append('city', selectedCity);
-    if (itemName) params.append('item', itemName);
-    if (minPrice) params.append('minPrice', minPrice);
-    if (maxPrice) params.append('maxPrice', maxPrice);
-  }
-
-  // Only include main searchQuery if not in advanced search
-  if (!isAdvancedSearch && searchQuery.trim()) {
-    params.append('query', searchQuery);
-  }
-
-  if (params.toString()) {
-    navigate(`/search?${params.toString()}`);
-
-    if (!isAdvancedSearch && searchQuery.trim()) {
-      setHistory((prev) => {
-        const newHistory = [searchQuery, ...prev.filter((h) => h !== searchQuery)];
-        return newHistory.slice(0, 10);
-      });
+    if (isAdvancedSearch) {
+      if (selectedCity) params.append('city', selectedCity);
+      if (itemName) params.append('item', itemName);
+      if (minPrice) params.append('minPrice', minPrice);
+      if (maxPrice) params.append('maxPrice', maxPrice);
     }
 
-    setIsActive(false);
-    setSearchQuery('');
-    setIsFilterVisible(false);
-  }
-};
+    if (!isAdvancedSearch && searchQuery.trim()) {
+      params.append('query', searchQuery);
+    }
 
+    if (params.toString()) {
+      navigate(`/search?${params.toString()}`);
+
+      if (!isAdvancedSearch && searchQuery.trim()) {
+        setHistory((prev) => {
+          const newHistory = [searchQuery, ...prev.filter((h) => h !== searchQuery)];
+          return newHistory.slice(0, 10);
+        });
+      }
+
+      setIsActive(false);
+      setSearchQuery('');
+      setIsFilterVisible(false);
+    }
+  };
 
   const handleRemoveHistoryItem = (item: string) => {
     setHistory((prev) => prev.filter((h) => h !== item));
@@ -92,93 +89,91 @@ const Search: React.FC<SearchProps> = ({ isActive, setIsActive, inputRef }) => {
 
   const handleFilterToggle = () => {
     setIsFilterVisible(!isFilterVisible);
-
-    if (!isFilterVisible) {
-      setSelectedCity('');
-      setItemName('');
-      setMinPrice('');
-      setMaxPrice('');
-    }
   };
 
-  return (
+  if (!isActive) return null;
+
+  return ReactDOM.createPortal(
     <>
-      {isActive && (
-        <div className="search-overlay">
-          <div className="search-header">
-            <button className="search-header-back-button" onClick={handleClose}>
-              <FiArrowLeft />
-            </button>
-            <span className="search-title">საიტზე ძებნა</span>
-          </div>
-
-          <div className="search-input-wrapper">
-            <input
-              ref={inputRef}
-              type="text"
-              placeholder="რას ეძებთ?"
-              value={searchQuery}
-              onChange={(e) => setSearchQuery(e.target.value)}
-              className="search-full-input"
-            />
-            {searchQuery && (
-              <button className="clear-button" onClick={handleClearQuery}>
-                <FiX />
-              </button>
-            )}
-          </div>
-
-          <div className="search-footer">
-            <button className="filter-button" onClick={handleFilterToggle}>
-              <FiFilter />
-              დამატებითი ფილტრები
-            </button>
-            <button className="submit-button" onClick={handleSearch}>
-              <FiSearch />
-              ძებნა
-            </button>
-          </div>
-
-          {history.length > 0 && <p className="history-label">ბოლოს მოძებნილი</p>}
-
-          <div className="search-history">
-            {history.slice(0, 4).map((item, idx) => (
-              <div className="history-item" key={idx}>
-                <FiClock className="history-icon" />
-                <span className="history-text">{item}</span>
-                <FiX
-                  className="remove-history"
-                  onClick={() => handleRemoveHistoryItem(item)}
-                />
-              </div>
-            ))}
-          </div>
+      <div className="search-overlay">
+        <div className="search-header">
+          <span className="search-title">საიტზე ძებნა</span>
+          <button className="search-header-back-button" onClick={handleClose}>
+            <FiArrowLeft />
+          </button>
         </div>
-      )}
+
+        <div className="search-input-wrapper">
+          <input
+            ref={inputRef}
+            type="text"
+            placeholder="რას ეძებთ?"
+            value={searchQuery}
+            onChange={(e) => setSearchQuery(e.target.value)}
+            className="search-full-input"
+          />
+          {searchQuery && (
+            <button className="clear-button" onClick={handleClearQuery}>
+              <FiX />
+            </button>
+          )}
+        </div>
+
+        <div className="search-footer">
+          <button className="filter-button" onClick={handleFilterToggle}>
+            <FiFilter />
+            დამატებითი ფილტრები
+          </button>
+          <button className="submit-button" onClick={handleSearch}>
+            <FiSearch />
+            ძებნა
+          </button>
+        </div>
+
+        {history.length > 0 && <p className="history-label">ბოლოს მოძებნილი</p>}
+
+        <div className="search-history">
+          {history.slice(0, 4).map((item, idx) => (
+            <div className="history-item" key={idx}>
+              <FiClock className="history-icon" />
+              <span className="history-text">{item}</span>
+              <FiX
+                className="remove-history"
+                onClick={() => handleRemoveHistoryItem(item)}
+              />
+            </div>
+          ))}
+        </div>
+      </div>
 
       {isFilterVisible && (
         <div className="filter-overlay">
           <div className="filter-header">
+            <h2>ფილტრები</h2>
             <button className="search-header-back-button" onClick={handleFilterToggle}>
               <FiArrowLeft />
             </button>
-            <h2>ფილტრები</h2>
           </div>
 
           <div className="filter-body">
-            {/* Item Name Filter */}
             <div className="filter-group">
               <label htmlFor="itemName">პროდუქტის დასახელება</label>
-              <input
-                type="text"
-                id="itemName"
-                placeholder="პროდუქტის დასახელება"
-                value={itemName}
-                onChange={(e) => setItemName(e.target.value)}
-              />
+              <div className="input-with-clear">
+                <input
+                  type="text"
+                  id="itemName"
+                  placeholder="პროდუქტის დასახელება"
+                  value={itemName}
+                  onChange={(e) => setItemName(e.target.value)}
+                />
+                {itemName && (
+                  <button className="clear-button small" onClick={() => setItemName('')}>
+                    <FiX />
+                  </button>
+                )}
+              </div>
             </div>
 
-            {/* City Filter */}
             <div className="filter-group">
               <label htmlFor="city">ქალაქი</label>
               <select
@@ -195,22 +190,36 @@ const Search: React.FC<SearchProps> = ({ isActive, setIsActive, inputRef }) => {
               </select>
             </div>
 
-            {/* Price Range Filter */}
             <div className="filter-group">
               <label>ფასის დიაპაზონი</label>
               <div className="price-inputs">
-                <input
-                  type="number"
-                  placeholder="მინიმალური"
-                  value={minPrice}
-                  onChange={(e) => setMinPrice(e.target.value)}
-                />
-                <input
-                  type="number"
-                  placeholder="მაქსიმალური"
-                  value={maxPrice}
-                  onChange={(e) => setMaxPrice(e.target.value)}
-                />
+                <div className="input-with-clear">
+                  <input
+                    type="number"
+                    placeholder="მინიმალური"
+                    value={minPrice}
+                    onChange={(e) => setMinPrice(e.target.value)}
+                  />
+                  {minPrice && (
+                    <button className="clear-button small" onClick={() => setMinPrice('')}>
+                      <FiX />
+                    </button>
+                  )}
+                </div>
+
+                <div className="input-with-clear">
+                  <input
+                    type="number"
+                    placeholder="მაქსიმალური"
+                    value={maxPrice}
+                    onChange={(e) => setMaxPrice(e.target.value)}
+                  />
+                  {maxPrice && (
+                    <button className="clear-button small" onClick={() => setMaxPrice('')}>
+                      <FiX />
+                    </button>
+                  )}
+                </div>
               </div>
             </div>
           </div>
@@ -222,7 +231,8 @@ const Search: React.FC<SearchProps> = ({ isActive, setIsActive, inputRef }) => {
           </div>
         </div>
       )}
-    </>
+    </>,
+    document.getElementById('portal-root')!
   );
 };
 

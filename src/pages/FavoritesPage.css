@@ -1,0 +1,35 @@
+.favorites-page {
+  width: 100%;
+  padding: 20px 10px;
+}
+
+.favorites-page h2 {
+  font-size: 30px;
+  color: rgb(255, 119, 0);
+  user-select: none;
+  pointer-events: none; /* Optional: disables right-click and other interactions */
+}
+
+.no-favorites {
+  text-align: center;
+  font-size: 18px;
+  color: #777;
+}
+
+.products-grid {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 12px;
+}
+
+@media (min-width: 768px) {
+  .products-grid {
+    grid-template-columns: repeat(3, 1fr);
+  }
+}
+
+@media (min-width: 1080px) {
+  .products-grid {
+    grid-template-columns: repeat(4, 1fr);
+  }
+}

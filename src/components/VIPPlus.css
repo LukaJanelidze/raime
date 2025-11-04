@@ -1,0 +1,166 @@
+/* ===== VIP+ Section Base ===== */
+.vipplus-container {
+  height: auto;
+}
+
+.vipplus-title-section {
+  padding: 10px;
+  display: flex;
+  flex-direction: column;
+
+}
+
+/* title row with right-side actions */
+.vipplus-title-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  width: 100%;
+}
+
+.vipplus-title-section h1 {
+  font-size: 30px;
+  color: rgb(255, 119, 0);
+  user-select: none;
+  pointer-events: none;
+  margin: 0; /* keep line tight */
+}
+
+.vipplus-hr {
+  border: none;
+  height: 5px;
+  width: 100px;
+  background-color: rgba(255, 0, 72, 1);
+}
+
+.vipplus-link-and-arrows {
+  display: flex;
+  flex-direction: row;
+  justify-content: center;
+  align-items: center;
+  gap: 10px;
+}
+
+/* Mobile 'See all' button (desktop hides it) */
+.vipplus-see-all {
+  font-size: 16px;
+  border-radius: 4px;
+  text-decoration: none;
+  color: white;
+  background-color: rgba(255, 0, 72, 1);
+  padding: 4px 8px;
+  transition: transform 0.15s ease, background 0.2s ease;
+}
+.vipplus-see-all:active { transform: scale(0.98); }
+
+/* Desktop arrows next to title (mobile hides them) */
+.vipplus-title-arrows {
+  display: none;
+  gap: 8px;
+  margin-left: auto; /* push to far right */
+}
+
+.vipplus-arrow-btn {
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  border: none;
+  cursor: pointer;
+  background: rgba(0,0,0,0.6);
+  color: #fff;
+  font-size: 20px;
+  line-height: 1;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  transition: background 0.2s ease, transform 0.15s ease;
+  box-shadow: 0 2px 10px rgba(0,0,0,0.25);
+}
+.vipplus-arrow-btn:hover { background: rgba(0,0,0,0.8); }
+.vipplus-arrow-btn:active { transform: scale(0.98); }
+
+/* ===== Horizontal Scroller ===== */
+.vipplus-scroll-wrapper {
+  position: relative;
+           /* nudge the cards row 10px from page edge */
+}
+
+.vipplus-wrapper {
+  display: flex;
+  flex-wrap: nowrap;
+  gap: 12px;
+  overflow-x: auto;              /* horizontal scroll */
+  overflow-y: hidden;
+  -webkit-overflow-scrolling: touch;
+  background: transparent;       /* allow ProductCard shadows */
+  padding: 10px; 
+}
+
+/* Hide native scrollbar but keep scrollability */
+.vipplus-wrapper::-webkit-scrollbar { height: 0; background: transparent; }
+.vipplus-wrapper { scrollbar-width: none; }
+
+/* Each ProductCard slot */
+.vipplus-card-slot {
+  flex: 0 0 auto;
+  width: 260px;                  /* keep in sync with CARD_WIDTH */
+  scroll-snap-align: start;
+}
+
+/* ===== Empty State (when no VIP+ items) ===== */
+.vipplus-item-link,
+.vipplus-item-link:link,
+.vipplus-item-link:visited,
+.vipplus-item-link:hover,
+.vipplus-item-link:active {
+  text-decoration: none;
+}
+
+.vipplus-item {
+  flex: 0 0 auto;
+  width: 260px;
+  height: 180px;
+  background-size: cover;
+  background-position: center;
+  border-radius: 16px;
+  position: relative;
+  box-shadow: 0 0 12px rgba(0,0,0,0.7);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+}
+
+.vipplus-empty {
+  background: #111;
+  height: 100px;
+  color: #fff;
+}
+
+.vipplus-empty-title {
+  font-weight: 700;
+  font-size: 16px;
+  text-align: center;
+  padding: 0 12px;
+  line-height: 1.3;
+}
+
+/* Reduced motion preference */
+@media (prefers-reduced-motion: reduce) {
+  .vipplus-wrapper { scroll-behavior: auto; }
+}
+
+/* Show arrows on desktop, hide 'See all' there */
+@media (min-width: 1080px) {
+  .vipplus-title-arrows { display: inline-flex; }
+  .vipplus-arrow-btn-span {
+    transform: translateY(-2px); /* visually center */
+  }
+  .vipplus-see-all {
+    font-size: 18px;
+  }
+  .vipplus-see-all:hover {
+    background-color: rgba(255, 0, 72, 0.6);
+  }
+}

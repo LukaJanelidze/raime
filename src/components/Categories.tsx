@@ -1,8 +1,10 @@
 import React, { useState } from 'react';
-import './Categories.css';
 import { useNavigate } from 'react-router-dom';
-import { productsData } from './../ProductsData';
+import { CategoryData as Data } from './../CategoryData';
 import { FiMenu } from 'react-icons/fi';
+import CategoriesOverlay from './CategoriesOverlay';
+import { categoryImages } from '../CategoryImages';
+import './Categories.css';
 
 const chunkArray = <T,>(arr: T[], size: number): T[][] => {
   const result: T[][] = [];
@@ -13,46 +15,45 @@ const chunkArray = <T,>(arr: T[], size: number): T[][] => {
 };
 
 const Categories: React.FC = () => {
-  const navigate = useNavigate();
   const [showOverlay, setShowOverlay] = useState(false);
-  const [activeCategory, setActiveCategory] = useState<string | null>(null);
+  const [initialCategory, setInitialCategory] = useState<string | null>(null);
+  const navigate = useNavigate();
 
-  // Unique categories
-  const categories = Array.from(
-    new Map(productsData.map(product => [product.category, product])).values()
-  ).map(product => ({
-    title: product.category,
-    src: product.categoryImg,
+  const categories = Object.keys(Data).map(category => ({
+    title: category,
+    src: categoryImages[category] || '/images/categories/default.png',
   }));
 
-  // Divide categories into chunks of 6
-  const chunks = chunkArray(categories, 6);
+  const chunks = chunkArray(categories, 7);
 
-  // Unique subcategories for selected category
-  const getSubCategories = (category: string) => {
-    return Array.from(
-      new Map(
-        productsData
-          .filter(p => p.category === category)
-          .map(p => [p.subCategory, p])
-      ).values()
-    ).map(p => ({
-      title: p.subCategory,
-      src: p.subCategoryImg,
-    }));
+  const onCategoryClick = (category: string) => {
+    const hasSubcategories = !!Data[category]?.subcategories;
+
+    if (hasSubcategories) {
+      setInitialCategory(category);
+      setShowOverlay(true);
+    } else {
+      navigate(`/category/${encodeURIComponent(category)}`);
+    }
   };
 
   return (
     <div className="categories-container">
-      <h1>კატეგორიები</h1>
+      <div className="categories-title-section">
+        <h1>კატეგორიები</h1>
+        <hr className="categories-hr" />
+      </div>
+
       <div className="categories-wrapper">
         {chunks.map((chunk, i) => (
           <div className="category-block" key={i}>
-
-            <div className="category-filter-button" onClick={() => {
-              setShowOverlay(true);
-              setActiveCategory(null);
-            }}>
+            <div
+              className="category-filter-button"
+              onClick={() => {
+                setInitialCategory(null);
+                setShowOverlay(true);
+              }}
+            >
               <div className="categories-three-lines">
                 <FiMenu />
               </div>
@@ -65,75 +66,21 @@ const Categories: React.FC = () => {
               <div
                 className="category-item"
                 key={j}
-                style={{ backgroundImage: `url(${item.src})` }}
-                onClick={() => {
-                  setActiveCategory(item.title);
-                  setShowOverlay(true);
-                }}
+                onClick={() => onCategoryClick(item.title)}
               >
+                <img src={item.src} alt={item.title} />
                 <div className="item-title">{item.title}</div>
               </div>
             ))}
-
           </div>
         ))}
       </div>
 
       {showOverlay && (
-        <div className="overlay">
-          <div className="overlay-content">
-            <button className="overlay-close" onClick={() => {
-              setShowOverlay(false);
-              setActiveCategory(null);
-            }}>
-              ×
-            </button>
-
-            {activeCategory ? (
-              <>
-                <h2>{activeCategory} ქვეკატეგორიები</h2>
-                <button
-                  onClick={() => setActiveCategory(null)}
-                  style={{ marginBottom: '15px', cursor: 'pointer' }}
-                >
-                  ← უკან
-                </button>
-                <div className="overlay-categories">
-                  {getSubCategories(activeCategory).map((sub, i) => (
-                    <div
-                      key={i}
-                      className="overlay-item"
-                      onClick={() => {
-                        navigate(`/subcategory/${sub.title}`);
-                        setShowOverlay(false);
-                        setActiveCategory(null);
-                      }}
-                    >
-                      <img src={sub.src} alt={sub.title} />
-                      <span>{sub.title}</span>
-                    </div>
-                  ))}
-                </div>
-              </>
-            ) : (
-              <>
-                <h2>ყველა კატეგორია</h2>
-                <div className="overlay-categories">
-                  {categories.map((cat, i) => (
-                    <div
-                      key={i}
-                      className="overlay-item"
-                      onClick={() => setActiveCategory(cat.title)}
-                    >
-                      <img src={cat.src} alt={cat.title} />
-                      <span>{cat.title}</span>
-                    </div>
-                  ))}
-                </div>
-              </>
-            )}
-          </div>
-        </div>
+        <CategoriesOverlay
+          initialCategory={initialCategory}
+          onClose={() => setShowOverlay(false)}
+        />
       )}
     </div>
   );

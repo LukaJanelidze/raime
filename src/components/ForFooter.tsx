@@ -16,6 +16,7 @@ const ForFooter: React.FC<ForFooterProps> = ({
   id,
   chosenSection,
   setChosenSection,
+  isMobile,
 }) => {
   const toggleDropdown = (id: number) => {
     setChosenSection(chosenSection === id ? null : id);
@@ -29,27 +30,52 @@ const ForFooter: React.FC<ForFooterProps> = ({
 
   return (
     <div className="footer-sections-container">
-      <div
-        className="footer-sections-title-section"
-        onClick={() => toggleDropdown(id)}
-      >
-        <p className="footer-sections-text-sections">{navigation}</p>
-        <span className={`arrow-icon ${isOpen ? "open" : ""}`}>▼</span>
-      </div>
+      {isMobile ? (
+        <>
+          {/* ✅ Mobile: Title Clickable */}
+          <div
+            className="footer-sections-title-section"
+            onClick={() => toggleDropdown(id)}
+          >
+            <p className="footer-sections-text-sections">{navigation}</p>
+            <span className={`arrow-icon ${isOpen ? "open" : ""}`}>▼</span>
+          </div>
 
-      {isOpen && (
-        <div className="footer-dropdown">
-          {links.map((link, index) => (
-            <Link
-              key={index}
-              to={link.path}
-              className="footer-link"
-              onClick={handleClick}
-            >
-              {link.name}
-            </Link>
-          ))}
-        </div>
+          {isOpen && (
+            <div className="footer-dropdown">
+              {links.map((link, index) => (
+                <Link
+                  key={index}
+                  to={link.path}
+                  className="footer-link"
+                  onClick={handleClick}
+                >
+                  {link.name}
+                </Link>
+              ))}
+            </div>
+          )}
+        </>
+      ) : (
+        <>
+          {/* ✅ Desktop: Title Not Clickable */}
+          <div className="footer-sections-title-section">
+            <p className="footer-sections-text-sections">{navigation}</p>
+          </div>
+
+          <div className="footer-dropdown always-open">
+            {links.map((link, index) => (
+              <Link
+                key={index}
+                to={link.path}
+                className="footer-link"
+                onClick={handleClick}
+              >
+                {link.name}
+              </Link>
+            ))}
+          </div>
+        </>
       )}
     </div>
   );

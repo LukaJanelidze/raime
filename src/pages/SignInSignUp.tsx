@@ -13,13 +13,13 @@ const SignInSignUp: React.FC = () => {
           className={`tab-button ${activeTab === "signIn" ? "active" : ""}`}
           onClick={() => setActiveTab("signIn")}
         >
-          Sign In
+          ავტორიზაცია
         </button>
         <button
           className={`tab-button ${activeTab === "signUp" ? "active" : ""}`}
           onClick={() => setActiveTab("signUp")}
         >
-          Sign Up
+          ანგარიშის შექმნა
         </button>
       </div>
 

@@ -1,207 +1,23 @@
-import React, { useState, useEffect} from 'react';
+import React, { useState, useEffect, useRef } from 'react';
+import { useParams } from 'react-router-dom';
 import './UploadPage.css';
+import { CategoryData } from './../CategoryData';
 
-type CategoryData = {
-  [categoryName: string]: {
-    subcategories?: {
-      [subcategoryName: string]: {
-        subSubcategories?: {
-          [subSubcategoryName: string]: {
-            attributes: string[];
-          };
-        };
-        attributes?: string[];
-      };
-    };
-    attributes?: string[];
-  };
-};
+const VIP_PRICE = 1.0;      // VIP: 1 ₾
+const VIP_PLUS_PRICE = 5.0; // VIP+: 5 ₾
 
-const categoryData: CategoryData = {
-  ტექნიკა: {
-    subcategories: {
-      'კომპიუტერული ტექნიკა': {
-        subSubcategories: {
-          'პერსონალური კომპიუტერი': {
-            attributes: ['პროცესორის თაობა','გაგრილების ტიპი','დედაბარათის ჩიფსეტი','კვების ბლოკის სიმძლავრე','HDD მოცულობა','SSD მოცულობა','პროცესორის ბუდე','კომპიუტერის ტიპი','კლავიატურის განათებით','პროცესორის ტიპი','ოპერატიულის ტიპი','ოპერატიული მეხსიერება (RAM)','დისკის წამკითხველი','ვიდეო ბარათი','ოპერაციული სისტემა'],
-          },
-          'ლეპტოპი': {
-            attributes: ['ბრენდი','პროცესორის თაობა','HDD','HDD მოცულობა','SSD','SSD მოცულობა','ნოუთბუქის სახეობა','კლავიატურის განათებით','ეკრანის ზომა','პროცესორის ტიპი','მატრიცის ტიპი','რეზოლუცია','სენსორული ეკრანი','პროცესორის სიხშირე','ოპერატიული მეხსიერება (RAM)','ვიდეო ბარათი','ოპერაციული სისტემა','ოპტიკური დისკი'],
-          },
-          'კონსოლი': {
-            attributes: ['Storage', 'Brand'],
-          },
-          'მონიტორი': {
-            attributes: ['Size', 'Resolution', 'Refresh Rate', 'Brand'],
-          },
-        },
-      },
-      ტელეფონი: {
-        subSubcategories: {
-          Android: { attributes: [] },
-          iOS: { attributes: [] },
-        },
-        attributes: ['Screen Size', 'Battery', 'Camera', 'Brand'],
-      },
-      პლანშეტი: {
-        subSubcategories: {
-          Android: { attributes: [] },
-          iOS: { attributes: [] },
-        },
-        attributes: ['Screen Size', 'Battery', 'Camera', 'Brand'],
-      },
-      'საოჯახო ტექნიკა': {
-        attributes: ['Type', 'Brand', 'Power'],
-      },
-      ტელევიზორი: {
-        attributes: ['Screen Size', 'Resolution', 'Brand'],
-      },
-    },
-  },
-  სპორტი: {
-    subcategories: {
-      ფეხბურთი: {
-        subSubcategories: {
-          'საფეხბურთო ფორმები': { attributes: [] },
-          'ბუცები': { attributes: ['ზომა'] },
-          'შიპოვკა': { attributes: ['ზომა'] },
-          'ეკიპირება': { attributes: [] },
-          'ფეხბურთის ბურთი': { attributes: [] },
-        },
-      },
-      კალათბურთი: {
-        subSubcategories: {
-          'საკალათბურთო ფორმები': { attributes: [] },
-          'საკალათბურთის ბოტასები': { attributes: ['ზომა'] },
-          'ეკიპირება': { attributes: [] },
-          'კალათბურთის ბურთი': { attributes: [] },
-        },
-      },
-      ჩოგბურთი: {
-        subSubcategories: {
-          'ჩოგანი': { attributes: [] },
-          'ჩოფბურთის ფეხსაცმელი': { attributes: ['ზომა'] },
-          'ეკიპირება': { attributes: [] },
-          'ჩოგბურთის ბურთი': { attributes: [] },
-        },
-      },
-      'საბრძოლო ხელოვნება': {
-        subSubcategories: {
-          'ფორმები': { attributes: [] },
-          'ხელთათმანები': { attributes: [] },
-          'ეკიპირება': { attributes: [] },
-        },
-      },
-      ტრენაჟორები: {
-        attributes: [],
-      },
-      სხვა: {
-        attributes: [],
-      },
-    },
-  },
-  ტანსაცმელი: {
-    subcategories: {
-      'კაცის ტანსაცმელი': {
-        subSubcategories: {
-          'კოსტუმები': { attributes: ['ზომა', 'მასალა', 'ბრენდი'] },
-          'შარვლები': { attributes: ['ზომა' , 'მასალა', 'ბრენდი'] },
-          'მაისურები': { attributes: ['ზომა', 'მასალა', 'ბრენდი'] },
-          'პერანგები': { attributes: ['ზომა', 'მასალა', 'ბრენდი'] },
-          'ქურთუკები': { attributes: ['ზომა', 'მასალა', 'ბრენდი'] },
-          'სპორტული ტანსაცმელი': { attributes: ['ზომა', 'მასალა', 'ბრენდი'] },
-          'სვიტერები': { attributes: ['ზომა', 'მასალა', 'ბრენდი'] },
-          'ფეხსაცმელი': { attributes: ['ზომა', 'მასალა', 'ბრენდი'] },
-          'შორტები': { attributes: ['ზომა', 'მასალა', 'ბრენდი'] },
-          'ქუდები': { attributes: ['ზომა', 'მასალა', 'ბრენდი'] },
-          'ტანსაცმლის აქსესუარები': { attributes: [ 'მასალა', 'ბრენდი'] },
-        },
-      },
-      'ქალის ტანსაცმელი': {
-        subSubcategories: {
-          'კაბები': { attributes: ['ზომა', 'მასალა', 'ბრენდი', 'სტილი'] },
-          'კოსტუმები': { attributes: ['ზომა', 'მასალა', 'ბრენდი'] },
-          'კომპლექტები': { attributes: ['ზომა', 'მასალა', 'ბრენდი'] },
-          'პერანგები': { attributes: ['ზომა', 'მასალა', 'ბრენდი'] },
-          'შარვლები': { attributes: ['ზომა', 'მასალა', 'ბრენდი'] },
-          'სპორტული ტანსაცმელი': { attributes: ['ზომა', 'მასალა', 'ბრენდი'] },
-          'სვიტერები': { attributes: ['ზომა', 'მასალა', 'ბრენდი'] },
-          'ფეხსაცმელი': { attributes: ['ზომა', 'მასალა', 'ბრენდი', 'ქუსლის სიმაღლე'] },
-          'ბლუზები': { attributes: ['ზომა', 'მასალა', 'ბრენდი'] },
-          'შორტები': { attributes: ['ზომა', 'მასალა', 'ბრენდი'] },
-          'ქურთუკები': { attributes: ['ზომა', 'მასალა', 'ბრენდი'] },
-          'ტანსაცმლის აქსესუარები': { attributes: ['მასალა', 'ბრენდი'] },
-        },
-      },
-      'ბავშვი - გოგო': {
-        subSubcategories: {
-          'კაბები': { attributes: ['ზომა', 'მასალა'] },
-          'კომპლექტები': { attributes: ['ზომა', 'მასალა'] },
-          'პერანგები': { attributes: ['ზომა', 'მასალა'] },
-          'შარვლები': { attributes: ['ზომა', 'მასალა'] },
-          'სვიტერები': { attributes: ['ზომა', 'მასალა'] },
-          'სპორტული ტანსაცმელი': { attributes: ['ზომა', 'მასალა'] },
-          'ფეხსაცმელი': { attributes: ['ზომა', 'მასალა', 'ბრენდი'] },
-          'ქურთუკები': { attributes: ['ზომა', 'მასალა'] },
-          'ქუდები': { attributes: ['ზომა', 'მასალა'] },
-        },
-      },
-      'ბავშვი - ბიჭი': {
-        subSubcategories: {
-          'კომპლექტები': { attributes: ['ზომა', 'მასალა'] },
-          'შარვლები': { attributes: ['ზომა', 'მასალა'] },
-          'მაისურები': { attributes: ['ზომა', 'მასალა'] },
-          'პერანგები': { attributes: ['ზომა', 'მასალა'] },
-          'სვიტერები': { attributes: ['ზომა', 'მასალა'] },
-          'სპორტული ტანსაცმელი': { attributes: ['ზომა', 'მასალა'] },
-          'ფეხსაცმელი': { attributes: ['ზომა', 'მასალა', 'ბრენდი'] },
-          'ქურთუკები': { attributes: ['ზომა', 'მასალა'] },
-          'ქუდები': { attributes: ['ზომა', 'მასალა'] },
-        },
-      },
-    },
-  },
-  'გადასაადგილებელი საშუალება': {
-   subcategories: {
-    ველოსიპედი: {attributes: []},
-    სკუტერი: {attributes: []},
-    სკეიტბორდი: {attributes: []},
-    როლიკები: {attributes: []},
-    სხვა: {attributes: []},
-   },
-  },
-  'ავეჯი': {
-    subcategories: {
-     'მისაღები ოთახის ავეჯი': {attributes: []},
-     'საძინებლის ავეჯი': {attributes: []},
-     'სასადილო ოთახის ავეჯი': {attributes: []},
-     'სამუშაო სივრცის ავეჯი': {attributes: []},
-     'ბავშვთა ოთახის ავეჯი': {attributes: []},
-     'გარე სივრცის ავეჯი (აივანი, ეზო)': {attributes: []},
-    },
-   },
-   მუსიკა: {
-    subcategories: {
-      'აუდიო მოწყობილობები და აქსესუარები': {
-        subSubcategories: {
-          'დინამიკები': { attributes: [] },
-          'ყურსასმენები': { attributes: [] },
-          'სხვა': { attributes: [] },
-        },
-      },
-      'მუსიკალური ინსტრუმენტები': {
-        subSubcategories: {
-          'ფორტეპიანო / კლავიშიანი ინსტრუმენტები': { attributes: [] },
-          'გიტარა': { attributes: [] },
-          'დასარტყამი ინსტრუმენტები': { attributes: [] },
-          'ჩასაბერი ინსტრუმენტები': { attributes: [] },
-        },
-      },
-    },
-  },
+// Helper: nicely format tetri vs ₾
+const formatPrice = (v: number) => {
+  if (!v) return 'უფასო';
+  if (v < 1) return `${Math.round(v * 100)} თეთრი`;
+  return `${v.toFixed(2)} ₾`;
 };
 
 const UploadPage: React.FC = () => {
+  const { storeId } = useParams();
+  const isStoreUpload = !!storeId;
+  const uploadCost = isStoreUpload ? 0.0 : 0.20;
+
   const [category, setCategory] = useState('');
   const [subcategory, setSubcategory] = useState('');
   const [subSubcategory, setSubSubcategory] = useState('');
@@ -209,8 +25,33 @@ const UploadPage: React.FC = () => {
   const [name, setName] = useState('');
   const [description, setDescription] = useState('');
   const [images, setImages] = useState<File[]>([]);
-
+  const [errors, setErrors] = useState<{ [key: string]: string }>({});
+  const textareaRef = useRef<HTMLTextAreaElement>(null);
   const [showForm, setShowForm] = useState(false);
+  const [location, setLocation] = useState('');
+
+  // VIP tier: 'none' | 'vip' | 'vipPlus'
+  const [vipTier, setVipTier] = useState<'none' | 'vip' | 'vipPlus'>('none');
+
+  const isVIP = vipTier === 'vip' || vipTier === 'vipPlus';
+  const isVIPPlus = vipTier === 'vipPlus';
+
+  // Total cost (upload + VIP/VIP+ if selected)
+  const vipAddon = vipTier === 'vip' ? VIP_PRICE : vipTier === 'vipPlus' ? VIP_PLUS_PRICE : 0;
+  const totalCost = uploadCost + vipAddon;
+
+  const georgiaLocations = [
+    'თბილისი','ბათუმი','ქუთაისი','რუსთავი','გორი','ფოთი','ზუგდიდი','სამტრედია',
+    'თელავი','ოზურგეთი','ახალციხე','საჩხერე','ქობულეთი','ბორჯომი','მარნეული','ახალქალაქი','სენაკი'
+  ];
+
+  useEffect(() => {
+    const textarea = textareaRef.current;
+    if (textarea) {
+      textarea.style.height = 'auto';
+      textarea.style.height = `${Math.min(textarea.scrollHeight, 300)}px`;
+    }
+  }, [description]);
 
   const handleCategoryChange = (e: React.ChangeEvent<HTMLSelectElement>) => {
     const selected = e.target.value;
@@ -240,20 +81,31 @@ const UploadPage: React.FC = () => {
     setFormData(prev => ({ ...prev, [name]: value }));
   };
 
-  const handleImageUpload = (event: React.ChangeEvent<HTMLInputElement>) => {
-    if (event.target.files) {
-      const selectedFiles = Array.from(event.target.files).slice(0, 6 - images.length);
-      setImages((prevImages) => [...prevImages, ...selectedFiles]);
+  const handleImageUpload = (e: React.ChangeEvent<HTMLInputElement>) => {
+    if (e.target.files) {
+      const selected = Array.from(e.target.files).slice(0, 6 - images.length);
+      setImages(prev => [...prev, ...selected]);
     }
   };
 
-  const handleDeleteImage = (indexToDelete: number) => {
-  setImages(prevImages => prevImages.filter((_, index) => index !== indexToDelete));
+  const handleDeleteImage = (index: number) => {
+    setImages(prev => prev.filter((_, i) => i !== index));
   };
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
-    console.log('Submitting:', {
+    const newErrors: { [key: string]: string } = {};
+
+    if (!name.trim()) newErrors.name = 'სახელი აუცილებელია';
+    if (!description.trim()) newErrors.description = 'აღწერა აუცილებელია';
+    if (!location.trim()) newErrors.location = 'მდებარეობა აუცილებელია';
+    if (images.length === 0) newErrors.images = 'გთხოვთ, ატვირთეთ მინიმუმ ერთი ფოტო';
+
+    setErrors(newErrors);
+    if (Object.keys(newErrors).length > 0) return;
+
+    console.log({
+      storeId,
       category,
       subcategory,
       subSubcategory,
@@ -261,8 +113,23 @@ const UploadPage: React.FC = () => {
       name,
       description,
       images,
+      location,
+      uploadCost,
+      vipTier,
+      isVIP,
+      isVIPPlus,
+      vipCost: vipAddon,
+      totalCost
     });
-    alert('Form submitted! Check console for details.');
+
+    const basePart = isStoreUpload
+      ? (isVIP ? `VIP${isVIPPlus ? '+' : ''}: ${formatPrice(vipAddon)}` : 'მაღაზიის მომხმარებლისთვის ატვირთვა უფასოა')
+      : `ატვირთვა: ${formatPrice(uploadCost)}`;
+
+    const vipPart = !isStoreUpload && isVIP ? ` + VIP${isVIPPlus ? '+' : ''}: ${formatPrice(vipAddon)}` : '';
+    const totalPart = `ჯამში: ${formatPrice(totalCost)}`;
+
+    alert(`პროდუქტი წარმატებით აიტვირთა!\n${basePart}${vipPart}\n${totalPart}`);
   };
 
   const getAttributes = (): string[] => {
@@ -270,69 +137,105 @@ const UploadPage: React.FC = () => {
       category &&
       subcategory &&
       subSubcategory &&
-      categoryData[category]?.subcategories?.[subcategory]?.subSubcategories?.[subSubcategory]
+      CategoryData[category]?.subcategories?.[subcategory]?.subSubcategories?.[subSubcategory]
     ) {
-      return categoryData[category].subcategories![subcategory].subSubcategories![subSubcategory].attributes;
+      return CategoryData[category].subcategories![subcategory].subSubcategories![subSubcategory].attributes;
     }
-    if (
-      category &&
-      subcategory &&
-      categoryData[category]?.subcategories?.[subcategory]?.attributes
-    ) {
-      return categoryData[category].subcategories![subcategory].attributes!;
+    if (category && subcategory && CategoryData[category]?.subcategories?.[subcategory]?.attributes) {
+      return CategoryData[category].subcategories![subcategory].attributes!;
     }
-    if (category && categoryData[category]?.attributes) {
-      return categoryData[category].attributes!;
+    if (category && CategoryData[category]?.attributes) {
+      return CategoryData[category].attributes!;
     }
     return [];
   };
 
   useEffect(() => {
     const hasSubSub =
-      category &&
-      subcategory &&
-      categoryData[category]?.subcategories?.[subcategory]?.subSubcategories;
-  
-    if (hasSubSub) {
-      setShowForm(!!subSubcategory);
-    } else {
-      setShowForm(!!subcategory);
-    }
+      category && subcategory && CategoryData[category]?.subcategories?.[subcategory]?.subSubcategories;
+    setShowForm(hasSubSub ? !!subSubcategory : !!subcategory);
   }, [category, subcategory, subSubcategory]);
 
   return (
     <div className="upload-page">
-      <h1>Upload Product</h1>
+      <h1 className="upload-product-title">ატვირთეთ პროდუქტი</h1>
+
+      {/* Header price reflects upload + VIP/VIP+ if selected */}
+      <p className="upload-cost-info">
+        ატვირთვის საფასური:{' '}
+        {isStoreUpload
+          ? (isVIP ? <span>{formatPrice(vipAddon)}</span> : 'უფასო (მაღაზიაში)')
+          : <span>{formatPrice(totalCost)}</span>}
+      </p>
+
+      {/* VIP tier selector under the price */}
+      <p className='vip-question'>გსურთ თქვენი პროდუქტი უფრო მეტმა ნახოს?</p>
+      <div className="vip-top-row">
+        <span className="vip-option">
+          <input
+            id="vip-none"
+            type="radio"
+            name="vip-tier"
+            checked={vipTier === 'none'}
+            onChange={() => setVipTier('none')}
+          />
+          <label htmlFor="vip-none">არა</label>
+        </span>
+
+        <span className="vip-option">
+          <input
+            id="vip-basic"
+            type="radio"
+            name="vip-tier"
+            checked={vipTier === 'vip'}
+            onChange={() => setVipTier('vip')}
+          />
+          <label htmlFor="vip-basic">VIP: <span className="vip-price">{formatPrice(VIP_PRICE)}</span></label>
+        </span>
+
+        <span className="vip-option">
+          <input
+            id="vip-plus"
+            type="radio"
+            name="vip-tier"
+            checked={vipTier === 'vipPlus'}
+            onChange={() => setVipTier('vipPlus')}
+          />
+          <label htmlFor="vip-plus">VIP+: <span className="vip-price">{formatPrice(VIP_PLUS_PRICE)}</span></label>
+        </span>
+      </div>
 
       <div className="dropdowns">
-        <label>
+        <label className="upload-page-label">
           კატეგორია
           <select value={category} onChange={handleCategoryChange}>
             <option value="">აირჩიეთ კატეგორია</option>
-            {Object.keys(categoryData).map(cat => (
+            {Object.keys(CategoryData).map(cat => (
               <option key={cat} value={cat}>{cat}</option>
             ))}
           </select>
         </label>
 
-        {category && categoryData[category]?.subcategories && (
-          <label>
+        {category && CategoryData[category]?.subcategories && (
+          <label className="upload-page-label">
             ქვეკატეგორია
             <select value={subcategory} onChange={handleSubcategoryChange}>
               <option value="">აირჩიეთ ქვეკატეგორია</option>
-              {Object.keys(categoryData[category].subcategories!).map(sub => (
+              {Object.keys(CategoryData[category].subcategories!).map(sub => (
                 <option key={sub} value={sub}>{sub}</option>
               ))}
             </select>
           </label>
         )}
 
-        {subcategory && categoryData[category]?.subcategories?.[subcategory]?.subSubcategories && (
-          <label>
+        {subcategory && CategoryData[category]?.subcategories?.[subcategory]?.subSubcategories && (
+          <label className="upload-page-label">
             ჩამონათვალი
             <select value={subSubcategory} onChange={handleSubSubcategoryChange}>
               <option value="">აირჩიეთ ჩამოთვლილთაგან</option>
-              {Object.keys(categoryData[category].subcategories![subcategory].subSubcategories!).map(subSub => (
+              {Object.keys(
+                CategoryData[category].subcategories![subcategory].subSubcategories!
+              ).map(subSub => (
                 <option key={subSub} value={subSub}>{subSub}</option>
               ))}
             </select>
@@ -341,57 +244,72 @@ const UploadPage: React.FC = () => {
       </div>
 
       {showForm && (
-        <form onSubmit={handleSubmit} className="upload-form">
-          <label>
-            პროდუქტის სახელი
-            <input type="text" value={name} onChange={e => setName(e.target.value)} required />
+        <form className="upload-form" onSubmit={handleSubmit} noValidate>
+          <label className="upload-page-label">
+            მდებარეობა
+            <select value={location} onChange={(e) => setLocation(e.target.value)} required>
+              <option value="">აირჩიეთ მდებარეობა</option>
+              {georgiaLocations.map((loc) => (
+                <option key={loc} value={loc}>{loc}</option>
+              ))}
+            </select>
+            {errors.location && <div className="error">{errors.location}</div>}
           </label>
 
-          <label>
+          <label className="upload-page-label">
+            პროდუქტის სახელი
+            <input type="text" value={name} onChange={e => setName(e.target.value)} required />
+            {errors.name && <div className="error">{errors.name}</div>}
+          </label>
+
+          <label className="upload-page-label">
             აღწერა
-            <textarea value={description} onChange={e => setDescription(e.target.value)} required />
+            <textarea
+              ref={textareaRef}
+              className="upload-page-description"
+              value={description}
+              onChange={(e) => setDescription(e.target.value)}
+              required
+            />
+            {errors.description && <div className="error">{errors.description}</div>}
           </label>
 
           {getAttributes().map(attr => (
-            <label key={attr}>
+            <label key={attr} className="upload-page-label">
               {attr}
               <input
                 type="text"
                 name={attr}
                 value={formData[attr] || ''}
                 onChange={handleInputChange}
-                required
               />
             </label>
           ))}
-        <div className="upload-image">
-          <label htmlFor="file-upload" className="custom-file-upload">აირჩიეთ ფოტო</label>
-              <input
-                id="file-upload"
-                type="file"
-                multiple
-                accept="image/*"
-                onChange={handleImageUpload}
-                className="input-field"
-                disabled={images.length >= 6}
-              />
-            <div className="image-preview-container">
-                {images.map((image, index) => (
-                  <div className="image-wrapper" key={index}>
-                    <button
-                      type="button"
-                      className="delete-button"
-                      onClick={() => handleDeleteImage(index)}
-                    >
-                      ×
-                    </button>
-                    <img src={URL.createObjectURL(image)} alt="Preview" className="preview-image" />
-                  </div>
-                ))}
-              </div>
-            </div>
 
-          <button type="submit">Submit</button>
+          <div className="upload-image">
+            <label htmlFor="file-upload" className="custom-file-upload">აირჩიეთ ფოტო</label>
+            <input
+              id="file-upload"
+              type="file"
+              multiple
+              accept="image/*"
+              onChange={handleImageUpload}
+              className="input-field"
+              disabled={images.length >= 5}
+            />
+            {errors.images && <div className="error-file-upload">{errors.images}</div>}
+
+            <div className="image-preview-container">
+              {images.map((img, i) => (
+                <div className="image-wrapper" key={i}>
+                  <button type="button" className="delete-button" onClick={() => handleDeleteImage(i)}>×</button>
+                  <img src={URL.createObjectURL(img)} alt="Preview" className="preview-image" />
+                </div>
+              ))}
+            </div>
+          </div>
+
+          <button type="submit" className="upload-page-submit">ატვირთვა</button>
         </form>
       )}
     </div>

@@ -35,7 +35,7 @@ export default function Footer() {
       
       <div className="footer-top">
         <div className="footer-top-box">
-          <h1 className="footer-top-title">ლოგო</h1>
+          <h1 className="footer-top-title">MEORADI.COM</h1>
           <hr className="footer-top-line" />
         </div>
       </div>
@@ -44,7 +44,7 @@ export default function Footer() {
         <div className="footer-links-container">
 
           <div className="footer-items-container">
-          <div className="footer-links-container-button">
+          <div className="footer-links-container-button-navigation">
             {footerNavigation.map((item) => (
               <Fragment key={item.id}>
                 <ForFooter

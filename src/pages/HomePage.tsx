@@ -1,32 +1,83 @@
-import React from 'react';
+import React, { useRef } from 'react';
 import { productsData } from './../ProductsData';
 import './HomePage.css';
-import { Link } from 'react-router-dom';
+import { useSearchParams } from 'react-router-dom';
+import ProductCard from '../components/ProductCard';
+
+const itemsPerPage = 12;
 
 const HomePage: React.FC = () => {
-  const newestProducts = productsData.slice(-10).reverse();
+  const allNewestProducts = [...productsData].reverse().slice(0, 60);
+  const totalPages = Math.ceil(allNewestProducts.length / itemsPerPage);
+
+  const [searchParams, setSearchParams] = useSearchParams();
+  const pageParam = searchParams.get("page");
+  const currentPage = Math.max(1, parseInt(pageParam || "1", 10));
+
+  const currentItems = allNewestProducts.slice(
+    (currentPage - 1) * itemsPerPage,
+    currentPage * itemsPerPage
+  );
+
+  const titleRef = useRef<HTMLDivElement>(null);
+
+  const handlePageChange = (page: number) => {
+    setSearchParams({ page: page.toString() });
+
+    setTimeout(() => {
+      const offset = 100;
+      const element = titleRef.current;
+      if (element) {
+        const y = element.getBoundingClientRect().top + window.pageYOffset - offset;
+        window.scrollTo({ top: y, behavior: 'smooth' });
+      }
+    }, 0);
+  };
 
   return (
     <div className="home-container">
-      <h1 className="home-title">ახალი დამატებული პროდუქტები</h1>
+      <div ref={titleRef} className="home-title-section">
+        <h1>ბოლოს დამატებული</h1>
+        <hr className="home-hr" />
+      </div>
+
       <div className="products-grid">
-        {newestProducts.map((product) => (
-          <Link to={`/product/${product.id}`} key={product.id} className="product-link">
-            <div className="product-card">
-              <div className="product-image-box">
-                <img
-                  src={product.image}
-                  alt={product.name}
-                  className="product-image"
-                />
-              </div>
-              <h3 className="product-name">{product.name}</h3>
-              <p className="product-price">{product.price} ₾</p>
-              <p className="product-location">{product.location}</p>
-            </div>
-          </Link>
+        {currentItems.map((product) => (
+          <ProductCard key={product.id} product={product} />
         ))}
       </div>
+
+      {totalPages > 1 && (
+        <div className="pagination">
+          <button
+            className="pagination-btn nav-btn"
+            onClick={() => handlePageChange(Math.max(currentPage - 1, 1))}
+            disabled={currentPage === 1}
+          >
+            &laquo;
+          </button>
+
+          {Array.from({ length: totalPages }, (_, i) => i + 1).map((page) => (
+            <button
+              key={page}
+              className={`pagination-btn ${page === currentPage ? 'active' : ''}`}
+              onClick={() => handlePageChange(page)}
+            >
+              {page}
+            </button>
+          ))}
+
+          <button
+            className="pagination-btn nav-btn"
+            onClick={() =>
+              handlePageChange(Math.min(currentPage + 1, totalPages))
+            }
+            disabled={currentPage === totalPages}
+          >
+            &raquo;
+          </button>
+        </div>
+      )}
     </div>
   );
 };

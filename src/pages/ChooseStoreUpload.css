@@ -1,0 +1,46 @@
+.choose-store-container {
+  padding: 20px;
+}
+
+.choose-store-title {
+  text-align: center;
+  font-size: 24px;
+  margin-bottom: 20px;
+}
+
+.choose-store-grid {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr); /* ✅ exactly 4 items per row */
+  gap: 20px;
+}
+
+.choose-store-card {
+  background: #fff;
+  border-radius: 10px;
+  box-shadow: 0 1px 5px rgba(0, 0, 0, 0.1);
+  padding: 15px;
+  text-align: center;
+  cursor: pointer;
+  transition: transform 0.2s ease;
+  overflow: hidden;
+}
+
+.choose-store-card h3 {
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.choose-store-image {
+  width: 100%;
+  height: 150px;
+  object-fit: fill;
+  border-radius: 8px;
+  margin-bottom: 10px;
+}
+
+@media (min-width: 1080px) {
+  .choose-store-card:hover {
+    transform: translateY(-5px);
+  }
+}

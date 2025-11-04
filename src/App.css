@@ -8,11 +8,16 @@
     outline: none;
 }
 
+body {
+    background-color: rgba(232, 232, 232, 1);
+    touch-action: manipulation;
+    overscroll-behavior-y: none;
+}
+
 .main {
     display: flex;
     flex-direction: column;
-    margin-top: 60px;
-    background-color: #DFDDD1;
+    margin-top: 70px;
 }
 
 .search-component {
@@ -25,10 +30,13 @@
     }
 }
 
+@media (min-width: 1080px) {
+    .homepage-stores {
+        display: flex;
+        gap: 10px;
+        height: 100%;
+    }
+    
+}
 
-/* 
-#262A18
-#454F2C
-#713519
-#DFDDD1 
-*/
+
