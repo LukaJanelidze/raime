@@ -17,29 +17,76 @@ const getTier = (pid: string): VipTier => {
   }
 };
 
+/**
+ * Decide if a product should be treated as an *active* VIP item.
+ * - Respects vipExpiryDate (if present)
+ * - Works for both data-based isVIP and localStorage vip tier
+ */
+const isVipActive = (product: (typeof productsData)[number]): boolean => {
+  const now = new Date();
+
+  const expiry = (product as any).vipExpiryDate
+    ? new Date((product as any).vipExpiryDate)
+    : null;
+
+  // If there is an expiry date and it's in the past or equal → NOT active
+  if (expiry && expiry <= now) {
+    return false;
+  }
+
+  const tier = getTier(product.id);
+
+  // If user has VIP tier in localStorage and product is not expired → active
+  if (tier === 'vip') {
+    return true;
+  }
+
+  // If product is flagged isVIP in data and not expired → active
+  if ((product as any).isVIP) {
+    return true;
+  }
+
+  return false;
+};
+
 const VIP: React.FC = () => {
   const wrapperRef = useRef<HTMLDivElement>(null);
 
-  // Only VIP products (from data or localStorage)
-  const vipProducts = productsData.filter(
-    (p) => (p as any).isVIP || getTier(p.id) === 'vip'
-  );
+  // Only *active* VIP products (with valid date / tier)
+  const vipProducts = productsData.filter(isVipActive);
 
   useEffect(() => {
     const wrapper = wrapperRef.current;
     if (!wrapper) return;
 
-    // Map vertical wheel to horizontal scroll (desktop comfort)
+    // SMART SCROLL (same as VIP+)
     const wheelToX = (e: WheelEvent) => {
+      const el = wrapper;
+
+      const atStart = el.scrollLeft <= 0;
+      const atEnd = el.scrollLeft + el.clientWidth >= el.scrollWidth;
+
+      // If at the beginning & scrolling UP → let page scroll
+      if (atStart && e.deltaY < 0) {
+        return;
+      }
+
+      // If at the end & scrolling DOWN → let page scroll
+      if (atEnd && e.deltaY > 0) {
+        return;
+      }
+
+      // Strong vertical scroll → horizontal inside VIP
       if (Math.abs(e.deltaY) > Math.abs(e.deltaX)) {
         e.preventDefault();
-        wrapper.scrollLeft += e.deltaY;
+        el.scrollLeft += e.deltaY;
       }
     };
+
     wrapper.addEventListener('wheel', wheelToX, { passive: false });
 
     return () => {
-      wrapper.removeEventListener('wheel', wheelToX as any);
+      wrapper.removeEventListener('wheel', wheelToX);
     };
   }, []);
 
@@ -58,12 +105,10 @@ const VIP: React.FC = () => {
           <h1>VIP</h1>
 
           <div className="vip-link-and-arrows">
-            {/* ✅ Route link, not file path */}
             <Link to="/vip-page" className="vip-see-all">
               ყველას ნახვა
             </Link>
 
-            {/* Desktop arrows: visible via CSS, hidden on mobile */}
             {vipProducts.length > 0 && (
               <div className="vip-title-arrows">
                 <button
@@ -91,7 +136,10 @@ const VIP: React.FC = () => {
       <div className="vip-scroll-wrapper">
         <div className="vip-wrapper" ref={wrapperRef}>
           {vipProducts.length === 0 ? (
-            <Link to={{ pathname: '/upload', search: '?vip=1' }} className="vip-item-link">
+            <Link
+              to={{ pathname: '/upload', search: '?vip=1' }}
+              className="vip-item-link"
+            >
               <div className="vip-item vip-empty">
                 <span className="vip-empty-title">განათავსე VIP განცხადება</span>
               </div>

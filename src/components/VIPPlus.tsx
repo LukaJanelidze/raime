@@ -17,29 +17,77 @@ const getTier = (pid: string): VipTier => {
   }
 };
 
+/**
+ * Decide if a product should be treated as an *active* VIP+ item.
+ * - Respects vipPlusExpiryDate
+ * - Works for both data-based isVIPPlus and localStorage vipPlus tier
+ */
+const isVipPlusActive = (product: (typeof productsData)[number]): boolean => {
+  const now = new Date();
+
+  const expiry = product.vipPlusExpiryDate
+    ? new Date(product.vipPlusExpiryDate)
+    : null;
+
+  // If there is an expiry date and it's in the past or equal → NOT active
+  if (expiry && expiry <= now) {
+    return false;
+  }
+
+  const tier = getTier(product.id);
+
+  // If user has VIP+ tier in localStorage, and it's not expired → active
+  if (tier === 'vipPlus') {
+    return true;
+  }
+
+  // If product is flagged isVIPPlus in data and not expired → active
+  if (product.isVIPPlus) {
+    return true;
+  }
+
+  return false;
+};
+
 const VIPPlus: React.FC = () => {
   const wrapperRef = useRef<HTMLDivElement>(null);
 
-  // Only VIP+ products (from data or localStorage)
-  const vipPlusProducts = productsData.filter(
-    (p) => p.isVIPPlus || getTier(p.id) === 'vipPlus'
-  );
+  // Only *active* VIP+ products (with valid date / tier)
+  const vipPlusProducts = productsData.filter(isVipPlusActive);
 
   useEffect(() => {
     const wrapper = wrapperRef.current;
     if (!wrapper) return;
 
-    // Map vertical wheel to horizontal scroll (desktop comfort)
+    // Map vertical wheel to horizontal scroll,
+    // BUT don't steal scroll when at the edges
     const wheelToX = (e: WheelEvent) => {
+      const el = wrapper;
+
+      const atStart = el.scrollLeft <= 0;
+      const atEnd = el.scrollLeft + el.clientWidth >= el.scrollWidth;
+
+      // If we're at the beginning & scrolling UP → let page scroll
+      if (atStart && e.deltaY < 0) {
+        return;
+      }
+
+      // If we're at the end & scrolling DOWN → let page scroll
+      if (atEnd && e.deltaY > 0) {
+        return;
+      }
+
+      // If vertical scroll is dominant, scroll horizontally here
       if (Math.abs(e.deltaY) > Math.abs(e.deltaX)) {
         e.preventDefault();
-        wrapper.scrollLeft += e.deltaY;
+        el.scrollLeft += e.deltaY;
       }
     };
+
     wrapper.addEventListener('wheel', wheelToX, { passive: false });
 
     return () => {
-      wrapper.removeEventListener('wheel', wheelToX as any);
+      wrapper.removeEventListener('wheel', wheelToX);
     };
   }, []);
 
@@ -73,14 +121,14 @@ const VIPPlus: React.FC = () => {
                   aria-label="Scroll left"
                   onClick={() => scrollByCards(-1)}
                 >
-                  <span className='vipplus-arrow-btn-span'>&laquo;</span>
+                  <span className="vipplus-arrow-btn-span">&laquo;</span>
                 </button>
                 <button
                   className="vipplus-arrow-btn"
                   aria-label="Scroll right"
                   onClick={() => scrollByCards(1)}
                 >
-                  <span className='vipplus-arrow-btn-span'>&raquo;</span>
+                  <span className="vipplus-arrow-btn-span">&raquo;</span>
                 </button>
               </div>
             )}
@@ -93,9 +141,14 @@ const VIPPlus: React.FC = () => {
       <div className="vipplus-scroll-wrapper">
         <div className="vipplus-wrapper" ref={wrapperRef}>
           {vipPlusProducts.length === 0 ? (
-            <Link to={{ pathname: '/upload', search: '?vipPlus=1' }} className="vipplus-item-link">
+            <Link
+              to={{ pathname: '/upload', search: '?vipPlus=1' }}
+              className="vipplus-item-link"
+            >
               <div className="vipplus-item vipplus-empty">
-                <span className="vipplus-empty-title">განათავსე VIP+ განცხადება</span>
+                <span className="vipplus-empty-title">
+                  განათავსე VIP+ განცხადება
+                </span>
               </div>
             </Link>
           ) : (

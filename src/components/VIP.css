@@ -1,6 +1,7 @@
 /* ===== VIP Section Base ===== */
 .vip-container {
   height: auto;
+  background-color: white;
 }
 
 .vip-title-section {
